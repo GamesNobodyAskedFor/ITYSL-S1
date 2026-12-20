@@ -8,7 +8,7 @@ Take [*Home Improvement: Power Tool Pursuit!*](https://en.wikipedia.org/wiki/Hom
 
 That’s the idea behind **Games Nobody Asked For**. We imagined what that same development team might have done with the first season of *I Think You Should Leave*. The Turbo Team gets an obstacle race. A date over loaded nachos becomes a frantic scramble up and down ladders. And after you ace a job interview, you still have to beat the door.
 
-We built all 13 minigames into a single playable SNES ROM.
+All 13 minigames are playable in one SNES ROM, and the game is still a work in progress. If you’d like to help us take this dumb concept even further, pull requests are welcome.
 
 ## Play
 
