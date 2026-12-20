@@ -4944,7 +4944,8 @@ static void updateDog(u16 held,u16 pressed)
     if (dogBits) --dogBits;
     if ((held&KEY_UP) && dogY>109) dogY=dogY<112 ? 109 : dogY-3;
     else if ((held&KEY_DOWN) && dogY<171) dogY=dogY>168 ? 171 : dogY+3;
-    speed=dogDistrict==0 ? 3 : dogDistrict==1 ? 3+(dogTick&1) : 4;
+    // Half-pixel steps raise the chase pace to 3.5, 4 and 4.5 pixels per tick.
+    speed=dogDistrict==0 ? 3+(dogTick&1) : dogDistrict==1 ? 4 : 4+(dogTick&1);
     if (!(held&KEY_B) || dogSmoke>10) speed=2;
     dogPan+=speed;
     dogRoad+=speed;
