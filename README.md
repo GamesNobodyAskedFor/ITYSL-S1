@@ -76,4 +76,8 @@ python3 playtests/run.py
 
 The first command tests Hot Dog Car. The second runs the full suite. Both rebuild the game, run scripted controller routes in fresh emulator sessions, and print the location of screenshots and logs. See the [playtest guide](playtests/README.md) for winning routes, scoring, and save compatibility.
 
-This is a fan project unaffiliated with the show, Netflix, or Nintendo.
+## Credits and trademarks
+
+[*I Think You Should Leave with Tim Robinson*](https://www.netflix.com/title/80986854) is a Netflix series created by Tim Robinson and Zach Kanin. [Netflix is a registered trademark of Netflix, Inc.](https://www.wipo.int/amc/en/domains/decisions/text/2020/d2020-3321.html) All trademarks and copyrights belong to their respective owners.
+
+This is an unofficial fan game. It is independent of Netflix, Nintendo, and the show’s creators. None of them sponsored or endorsed it.
