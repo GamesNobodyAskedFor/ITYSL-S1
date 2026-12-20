@@ -1730,9 +1730,14 @@ static void updateBaby(u16 held,u16 pressed)
         else { ++babyRound; carpetRoom(); }
         return;
     }
-    // The pack gains 5, 6 or 7 pixels every 16 ticks, even on empty rows.
+    // Crowd gains per 32 ticks. The lobby gives back one pixel per cycle.
+    // Keep the first two rooms on their original 16-tick cadence.
     photoPath+=step;
-    if (((escapeTick*7)&15)<5+babyRound) ++photoPath;
+    if (babyRound==2)
+    {
+        if (((escapeTick*7)&31)<13) ++photoPath;
+    }
+    else if (((escapeTick*7)&15)<5+babyRound) ++photoPath;
     gap=babyPath-photoPath-11;
     escapeLoss=gap<=0;
     if (escapeLoss) { escapeGap=0;escapeHud();photoFinish(0);return; }
@@ -1750,7 +1755,8 @@ static void updateBaby(u16 held,u16 pressed)
             return;
         }
     }
-    i=!escapeRest && nextCamera<=48-3*babyRound;
+    // Offer two extra pixels of warning in the lobby.
+    i=!escapeRest && nextCamera<=(babyRound==2 ? 44 : babyRound ? 45 : 48);
     if (i!=escapePrompt)
     {
         escapePrompt=i;

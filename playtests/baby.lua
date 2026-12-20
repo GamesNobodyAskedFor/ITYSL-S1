@@ -11,7 +11,7 @@ function play(p,age,d,f)
   d.start=age>=20 and age%4==0
  elseif p==16 then
   if age==10 then
-   assert(not lost)
+   if lost then note('unexpected second loss');emu.stop(3);return end
    assert(r('escapeLoss')==(mode=='early' and 1 or 0))
    snap('loss');note('caught, retrying');lost=true
   end
@@ -33,7 +33,7 @@ function play(p,age,d,f)
   if lost and mode=='late' and turn then
    local corner=room*2+(t>=972 and 1 or 0)
    pauses[corner]=(pauses[corner] or 0)+1
-   if pauses[corner]<=8 then return end
+   if pauses[corner]<=(room==2 and 12 or 8) then return end
   end
   if turn then d.up=true
   elseif (room==1)~=(t>=508 and t<972) then d.left=true
@@ -48,7 +48,9 @@ function play(p,age,d,f)
   local delay=mode=='early' and 5 or 31
   if r('escapeRest')==0 then
    for _,start in ipairs({40,184,352}) do
-    if (start~=184 or not camera) and x>=start+delay and x<start+56 then
+    -- Miss a boost in the lobby and still make both slower turns.
+    local skip=mode=='late' and room==2 and lane==1 and start==352
+    if not skip and (start~=184 or not camera) and x>=start+delay and x<start+56 then
      d.b=true
      snap('strip'..room)
     end
@@ -56,7 +58,7 @@ function play(p,age,d,f)
   end
   if camera and x>=130 and r('frame')%8==5 then snap('photo'..((r('frame')>>3)&1)) end
   if lost and r('escapePrompt')==1 then
-   if gap<=43 then
+   if gap<=45 then
     snap('prompt')
     if t>=1016 then snap('upper') end
    end
