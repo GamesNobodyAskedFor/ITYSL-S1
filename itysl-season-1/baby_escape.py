@@ -23,25 +23,25 @@ def escape(canvas,rect,ellipse,polygon,tile_at,tiles_4bpp,palette,face,body,jarv
                 for k in range(3):
                     if (v&(4>>k)):b(x+i*4+k,y+j,1,1,c)
     for room in range(3):
-        p=canvas(256,256)
-        b(0,0,256,256,1)
-        b(0,40,256,134,2)
+        p=canvas(512,256)
+        b(0,0,512,256,1)
+        b(0,40,512,134,2)
         for y in (76,120,164):
             for k,c in ((-19,6),(-18,8),(-17,7),(-12,8),(3,6),(6,9)):
-                b(0,y+k,256,1 if k==6 else 21-k if k==-19 else 20-k if k==-18 else 9 if k==-17 else 14 if k==-12 else 3,c)
-            b(0,y+7,256,11,2 if y<164 else 1)
-            if y==164:b(0,174,256,16,1)
-            for x in range(4,255,16):
+                b(0,y+k,512,1 if k==6 else 21-k if k==-19 else 20-k if k==-18 else 9 if k==-17 else 14 if k==-12 else 3,c)
+            b(0,y+7,512,11,2 if y<164 else 1)
+            if y==164:b(0,174,512,16,1)
+            for x in range(4,511,16):
                 b(x,y-17,2,1,9)
                 b(x+2,y-17,1,1,10)
         for row in (0,1):
             y=84+row*44
             left=bool(row) != (room==1)
             x0=0 if left else 48
-            passage=208 if left else 0
+            passage=464 if left else 0
             b(passage,y-4,48,25,8)
             b(passage+(0 if left else 47),y-2,1,20,9)
-            for x in range(x0,x0+208,16):
+            for x in range(x0,x0+464,16):
                 if room==0:
                     # Brass stanchions and sagging theatre ropes.
                     for i in range(16):
@@ -76,7 +76,7 @@ def escape(canvas,rect,ellipse,polygon,tile_at,tiles_4bpp,palette,face,body,jarv
                 for k in range(5):
                     b(passage+20+k,y+dy-k,2,2,10)
                     b(passage+28-k,y+dy-k,2,2,10)
-        for x in range(0,256,32):
+        for x in range(0,512,32):
             if room==0:
                 for k in range(32):
                     h=12-(k-16)**2//24
@@ -97,14 +97,25 @@ def escape(canvas,rect,ellipse,polygon,tile_at,tiles_4bpp,palette,face,body,jarv
                 b(x+3,43,26,10,4)
                 for j in range(4):b(x+5+j*6,45,4,6,9 if j%2 else 10)
             b(x+3,55,3,1,10)
-        # Visible turn markers at the center of each horizontal run.
+        # Two sprint strips and a central strip or a roaming photographer.
         for lane in range(3):
-            for x in (56,184):
+            left=(lane==1) != (room==1)
+            y=164-44*lane
+            for start in (40,184,352):
+                if start==184 and ((2,5,7)[room] & (1<<lane)):continue
+                x=512-24-start-56 if left else 24+start
+                b(x,y-13,56,16,11)
+                for edge in (-13,2): b(x,y+edge,56,1,12)
+                for j in range(5):
+                    for k in range(5):
+                        u=x+5+10*j+(4-k if left else k)
+                        for v in (y-10+k,y-2-k): b(u,v,3,2,13)
+            for x in (144,314,452):
                 for k in range(5):
-                    u=x+(-k if ((lane==1) != (room==1)) else k)
-                    b(u,155-44*lane+k,2,2,9)
-                    b(u,163-44*lane-k,2,2,9)
-        exit_x=24 if room==1 else 232
+                    u=(512-x-k if left else x+k)
+                    b(u,y-9+k,2,2,9)
+                    b(u,y-1-k,2,2,9)
+        exit_x=24 if room==1 else 488
         b(exit_x-16,40,32,39,1)
         b(exit_x-14,42,28,34,11)
         b(exit_x-12,52,24,24,1)
@@ -113,9 +124,10 @@ def escape(canvas,rect,ellipse,polygon,tile_at,tiles_4bpp,palette,face,body,jarv
         b(exit_x-14,76,28,2,13)
         tiles={}
         words=[]
-        for y in range(0,256,8):
-            for x in range(0,256,8):
-                words.append(tiles.setdefault(tile_at(p,x,y),len(tiles))|(4<<10))
+        for page in (0,256):
+            for y in range(0,256,8):
+                for x in range(page,page+256,8):
+                    words.append(tiles.setdefault(tile_at(p,x,y),len(tiles))|(4<<10))
         assert len(tiles)<=512
         out[f'baby_map_{room}']=b''.join(pack('<H',v) for v in words)
         out[f'baby_tiles_{room}']=b''.join(tiles_4bpp(tile) for tile in tiles)
@@ -146,7 +158,6 @@ def escape(canvas,rect,ellipse,polygon,tile_at,tiles_4bpp,palette,face,body,jarv
             e(15,10,7,6,2)
             e(12,6,7,4,6)
             b(16,4,6,3,7)
-            if i==6:e(8,4,4,4,6)
             b(14,9,8,3,14)
             b(15,10,2,2,1)
             b(20,10,2,2,1)

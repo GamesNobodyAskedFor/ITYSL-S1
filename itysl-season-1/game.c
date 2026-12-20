@@ -1548,14 +1548,15 @@ static void drawMud(u16 held)
 // The carpet is a single path. Measure runners in pixels along its two
 // switchbacks so fans can never catch Jarvis through a seat or velvet rope.
 extern u8 escape_ink,escape_people,escape_objs;
-enum { CARPET_END=712, CARPET_TURN=208, CARPET_ROW=252 };
+enum { CARPET_TURN=464, CARPET_ROW=508, CARPET_END=1480 };
 static u16 babyScore, escapeTick, escapeRun;
 static s16 babyPath, photoPath, nextCamera;
 static u8 babyRound, escapeCrowns, escapeBurst, escapeRest, escapePrompt, escapeMoving;
-static u8 escapeTurn, escapeLoss;
-static const s16 carpetCrowns[]={165,417,669};
+static u8 escapeTurn, escapeLoss, escapeGap;
+static s16 carpetPan;
+static const s16 carpetCrowns[]={428,936,1444};
 static const u8 cameraRows[]={2,5,7};
-static const char *const escapeRooms[]={"1/3 STAGE / DODGE THE CAMERAS","2/3 AISLES / WRONG WAY OUT","3/3 LOBBY / NO MORE PICTURES"};
+static const char *const escapeRooms[]={"1/3 STAGE / OUTRUN THE CROWD","2/3 AISLES / WRONG WAY OUT","3/3 LOBBY / NO MORE PICTURES"};
 
 static u8 carpetLeft(s16 t)
 {
@@ -1566,33 +1567,35 @@ static s16 carpetX(s16 t)
 {
     s16 x;
     if (t<CARPET_TURN) x=24+t;
-    else if (t<CARPET_ROW) x=232;
-    else if (t<460) x=484-t;
-    else if (t<504) x=24;
-    else x=t-480;
-    return babyRound==1 ? 256-x : x;
+    else if (t<CARPET_ROW) x=488;
+    else if (t<972) x=996-t;
+    else if (t<1016) x=24;
+    else x=t-992;
+    return babyRound==1 ? 512-x : x;
 }
 
 static s16 carpetY(s16 t)
 {
     if (t<CARPET_TURN) return 164;
-    if (t<CARPET_ROW) return 372-t;
-    if (t<460) return 120;
-    if (t<504) return 580-t;
+    if (t<CARPET_ROW) return 628-t;
+    if (t<972) return 120;
+    if (t<1016) return 1092-t;
     return 76;
 }
 
 static s16 cameraSpot(u8 lane)
 {
-    s16 wave=((escapeTick>>1)+lane*37)&127;
-    return CARPET_ROW*lane+76+(wave<64 ? wave : 127-wave);
+    s16 wave=((escapeTick>>1)+lane*37)&63;
+    return CARPET_ROW*lane+218+(wave<32 ? wave : 63-wave);
 }
 
 static void escapeHud(void)
 {
-    char row[]="CROWNS 0/3   B DASH READY";
-    row[7]+=escapeCrowns;
-    if (escapeRest) strcpy(row+20,"WAIT");
+    char row[]="0/3  GAP [........]  B READY";
+    u8 i;
+    row[0]+=escapeCrowns;
+    for (i=0;i<escapeGap;++i) row[10+i]='#';
+    if (escapeRest) strcpy(row+23,"WAIT");
     line(4,row);
 }
 
@@ -1604,17 +1607,19 @@ static void carpetRoom(void)
     u8 i;
     setScreenOff();
     dmaCopyVram(tiles[babyRound],DOOR_TILES,ends[babyRound]-tiles[babyRound]);
-    dmaCopyVram(maps[babyRound],DOOR_OPEN_MAP,2048);
+    dmaCopyVram(maps[babyRound],ROOM_MAP,4096);
     dmaCopyCGram(&escape_ink+((u16)babyRound<<5),64,32);
     bgSetGfxPtr(1,DOOR_TILES);
-    bgSetMapPtr(1,DOOR_OPEN_MAP,SC_32x32);
-    bgSetScroll(1,0,0);
+    bgSetMapPtr(1,ROOM_MAP,SC_64x32);
+    carpetPan=babyRound==1 ? 256 : 0;
+    bgSetScroll(1,carpetPan,0);
     for (i=0;i<=52;i+=4) oamSetEx(i,OBJ_LARGE,OBJ_HIDE);
     escapeTick=babyPath=0;
-    photoPath=-112+8*babyRound;
+    photoPath=-128;
+    escapeGap=8;
     nextCamera=999;
     escapeCrowns=escapeBurst=escapeRest=escapePrompt=escapeMoving=escapeTurn=0;
-    card(escapeRooms[babyRound],"FOLLOW THE CARPET. UP AT ENDS.","SEE A B? TAP B TO DASH THROUGH");
+    card(escapeRooms[babyRound],"FOLLOW THE CARPET. UP AT ENDS.","B ON TEAL ARROWS OR AT CAMERAS");
     escapeHud();
     phase=BABY_ESCAPE;
     spcPlaySound(SFX_BELL);
@@ -1632,7 +1637,7 @@ static void beginBabyEscape(void)
     carpetRoom();
     phase=BABY_READY;
     line(22,"JARVIS! THE FANS ARE COMING!");
-    line(24,"START RUN  /  B ON CAMERA CUE");
+    line(24,"START RUN / B ON TEAL ARROWS");
 }
 
 static void photoFinish(u8 escaped)
@@ -1652,7 +1657,7 @@ static void photoFinish(u8 escaped)
         if (escapeRun<27000) escapeRun+=1000;
         spcPlaySound(SFX_HIT);
         line(22,escapeLoss ? "THE CROWD CAUGHT UP!" : "ONE MORE PHOTO! GOT YOU!");
-        line(24,"START RETRY  /  B PAST CAMERAS");
+        line(24,"START RETRY / B ON TEAL ARROWS");
     }
 }
 
@@ -1660,14 +1665,14 @@ static void updateBaby(u16 held,u16 pressed)
 {
     u16 forward,back;
     u8 i,turn,step;
-    s16 gap;
+    s16 gap,lanePos;
     if (phase==BABY_READY)
     {
         if (pressed&(KEY_START|KEY_A))
         {
             phase=BABY_ESCAPE;
             line(22,"FOLLOW THE CARPET. UP AT ENDS.");
-            line(24,"SEE A B? TAP B TO DASH THROUGH");
+            line(24,"B ON TEAL ARROWS OR AT CAMERAS");
         }
         return;
     }
@@ -1682,12 +1687,19 @@ static void updateBaby(u16 held,u16 pressed)
     if (escapeRest && !--escapeRest) escapeHud();
     if ((pressed&KEY_B) && !escapeRest)
     {
-        escapeBurst=24;
-        escapeRest=94;
+        // A well-timed dash earns 36 pixels over running. A panic dash
+        // earns only 18 and still spends the entire recharge.
+        lanePos=babyPath;
+        if (lanePos>=1016) lanePos-=1016;
+        else if (lanePos>=508) lanePos-=508;
+        escapeBurst=(escapePrompt || (lanePos>=40 && lanePos<96) ||
+            (lanePos>=352 && lanePos<408) || (lanePos>=184 && lanePos<240 &&
+            !(cameraRows[babyRound]&(babyPath<508 ? 1 : babyPath<1016 ? 2 : 4)))) ? 24 : 12;
+        escapeRest=64;
         escapeHud();
         spcPlaySound(SFX_PARRY);
     }
-    turn=(babyPath>=208 && babyPath<252) || (babyPath>=460 && babyPath<504);
+    turn=(babyPath>=464 && babyPath<508) || (babyPath>=972 && babyPath<1016);
     if (turn!=escapeTurn)
     {
         escapeTurn=turn;
@@ -1700,7 +1712,7 @@ static void updateBaby(u16 held,u16 pressed)
     escapeMoving=1;
     if (escapeBurst) babyPath+=3;
     else if ((held&forward) || (!turn && (held&KEY_UP) &&
-             ((babyPath>=192 && babyPath<208) || (babyPath>=444 && babyPath<460))))
+             ((babyPath>=448 && babyPath<464) || (babyPath>=956 && babyPath<972))))
         babyPath+=step;
     else if (babyPath && (held&back)) babyPath=babyPath>step ? babyPath-step : 0;
     else escapeMoving=0;
@@ -1718,13 +1730,14 @@ static void updateBaby(u16 held,u16 pressed)
         else { ++babyRound; carpetRoom(); }
         return;
     }
-    // Match Jarvis's regular pace, then gain 2, 3 or 4 pixels per 16 frames.
-    // Each camera dash buys 36 pixels of breathing room.
+    // The pack gains 5, 6 or 7 pixels every 16 ticks, even on empty rows.
     photoPath+=step;
-    if (!(escapeTick&7) || (babyRound && (escapeTick&15)==4) ||
-        (babyRound==2 && (escapeTick&15)==12)) ++photoPath;
-    escapeLoss=photoPath>=babyPath-11;
-    if (escapeLoss) { photoFinish(0);return; }
+    if (((escapeTick*7)&15)<5+babyRound) ++photoPath;
+    gap=babyPath-photoPath-11;
+    escapeLoss=gap<=0;
+    if (escapeLoss) { escapeGap=0;escapeHud();photoFinish(0);return; }
+    i=gap>112 ? 8 : (gap+15)>>4;
+    if (i!=escapeGap) { escapeGap=i;escapeHud(); }
     nextCamera=999;
     for (i=0;i<3;++i)
     {
@@ -1741,24 +1754,29 @@ static void updateBaby(u16 held,u16 pressed)
     if (i!=escapePrompt)
     {
         escapePrompt=i;
-        line(24,i ? "B NOW! DASH PAST THE CAMERA!" : "SEE A B? TAP B TO DASH THROUGH");
-        if (i) spcPlaySound(SFX_WINDUP);
+        line(24,i ? "B NOW! DASH PAST THE CAMERA!" : "B ON TEAL ARROWS OR AT CAMERAS");
+        // Keep the cue visual so a quick dash never interrupts a streamed warning.
     }
     if (escapeBurst) --escapeBurst;
 }
 
 static void carpetActor(u8 slot,s16 t,u16 tile,u8 pal,u8 flip,s16 lift)
 {
-    oamSet(slot,carpetX(t)-16,carpetY(t)-32-lift,3,flip,0,tile,pal);
+    s16 x=carpetX(t)-carpetPan-16;
+    if (x<=-32 || x>=256) oamSetVisible(slot,OBJ_HIDE);
+    else oamSet(slot,x,carpetY(t)-32-lift,3,flip,0,tile,pal);
 }
 
 static void drawBaby(void)
 {
     u8 i,walk=(frame>>3)&1;
     u8 hero=phase==BABY_LOSS ? 12 : escapeBurst ? 8 : escapeMoving && walk ? 4 : 0;
+    carpetPan=carpetX(babyPath)-128;
+    if (carpetPan<0) carpetPan=0;
+    if (carpetPan>256) carpetPan=256;
     carpetActor(0,babyPath,hero,5,carpetLeft(babyPath),phase==BABY_WIN ? walk*3 : 0);
     // At the top railing, put the cue beside Jarvis so it clears the HUD.
-    if (escapePrompt && babyPath>=504) carpetActor(4,babyPath-23,128,6,0,1);
+    if (escapePrompt && babyPath>=1016) carpetActor(4,babyPath-23,128,6,0,1);
     else if (escapePrompt) carpetActor(4,babyPath,128,6,0,20);
     else if (phase==BABY_LOSS) carpetActor(4,babyPath,132,6,0,11);
     else if (phase==BABY_WIN) carpetActor(4,babyPath,76,6,0,20+walk*3);
@@ -5119,7 +5137,7 @@ struct LevelIntro { const char *name, *goal, *detail, *controls; };
 static const struct LevelIntro intros[] = {
     {"BOTH WAYS", "BREW. PASS THE INTERVIEW.", "ECHO 3 ORDERS. PULL THE DOOR.", "D-PAD: WALK/CHOOSE    A: ACT"},
     {"MUDPIES", "DELIVER 3 PER ROOM. 5 ROOMS.", "A: GIVE RECEIPT TO YOUR WIFE.", "D-PAD: MOVE/CLIMB  B: JUMP"},
-    {"BABY OF THE YEAR", "GET 3 CROWNS. ESCAPE THE FANS.", "STAGE, AISLES, THEN THE LOBBY.", "D-PAD RUN  B DASH THROUGH FANS"},
+    {"BABY OF THE YEAR", "GET 3 CROWNS. ESCAPE THE FANS.", "TEAL ARROWS GIVE LONG DASHES.", "D-PAD RUN  B DASH PAST CAMERAS"},
     {"FOCUS GROUP GRAND PRIX", "STINK PAUL. WIN BOTH RACES.", "RUNOFF: GET 3 GOLD WHEELS.", "HOLD B: GAS  TAP A: VENT STINK"},
     {"LOADED NACHOS: HOUSE RULES", "CRACK BEEF AND CHEESE TO DROP.", "3 PLATTERS. WATCH THEM MOVE!", "D-PAD: RUN / CLIMB   A: EAT"},
     {"BIKER GUY","7 BLOCKS. LAST 2 NEED BOTH.","ONE CRASH RESTARTS THE RIDE.","B GAS  A HOP  UP/DOWN LANES"},
@@ -5595,6 +5613,7 @@ int main(void)
         if (phase==FOCUS_PLAY)
             dmaCopyCGram(&gp_kerbs+((gpDistance>>1)&24)+(gpLap==3 ? 32 : 0),107,8);
         if (phase>=BIKE_PLAY && phase<=BIKE_LOSS) bikePan();
+        if (phase>=BABY_READY && phase<=BABY_LOSS) bgSetScroll(1,carpetPan,0);
         if (phase>=DOG_PLAY) bgSetScroll(1,(dogPan>>2)&511,0);
         else if (phase>=CAROL_PLAY) bgSetScroll(1,carolRoad&511,0);
         else if (phase>=PINK_PLAY)
