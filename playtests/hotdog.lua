@@ -8,7 +8,23 @@ local lanes={
  {{2,2,0},{1,0,2},{2,1,0},{1,1,0},{2,2,1}},
  {{1,1,0},{2,2,1},{2,0,2},{1,1,2},{2,2,0}}
 }
+-- Track audible pitches across district transitions, losses and retries.
+local last,held={},{}
+local function checkAudio()
+ for _,ch in ipairs({0,1,2,3,4,7}) do
+  local a=ch*16
+  local regs=emu.memType.spcDspRegisters
+  -- Drums change samples at a fixed pitch.
+  local voice=emu.read(a+2,regs)+256*emu.read(a+3,regs)+65536*emu.read(a+4,regs)
+  if emu.read(a+8,regs)==0 then held[ch]=0
+  elseif last[ch]==voice then held[ch]=held[ch]+1
+  else held[ch]=1 end
+  last[ch]=voice
+  if held[ch]>(ch==7 and 24 or 60) then note('stuck audio voice '..ch);emu.stop(4);return end
+ end
+end
 function play(p,age,d,f)
+ if p==42 or p==44 then checkAudio() end
  local n=r('dogDistrict')
  local j=r('dogShop')
  local x=w('dogRoad')
@@ -19,7 +35,7 @@ function play(p,age,d,f)
    if lost then emu.stop(3);return end
    lost=true;snap('loss')
   end
-  d.start=age==23
+  d.start=age==(mode=="early" and 11 or 23)
  elseif p==43 and age==18 then
   assert(lost and seen.street0 and seen.street1 and seen.street2 and seen.glass and seen.suit)
   assert(seen.clearRoad and seen.lag)

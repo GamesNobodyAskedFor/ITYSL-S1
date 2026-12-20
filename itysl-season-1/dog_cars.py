@@ -7,6 +7,14 @@ def sprites(canvas, rect, ellipse, polygon, tile_at, tiles_4bpp, palette):
         '000000 161632 343452 535579 889abe bed2e4 fffdf4 81374a eb5953 ffaf49 ffe68a 154872 277baa 51c5dd 99ebf3 d8fdff'))
     def store(i):
         x,y=i%4*32,i//4*32
+        # Keep the existing tile slots and tire baseline at three-quarter scale.
+        if i in (0,2,4,6,10):
+            width=len(p[0])*3//4
+            x+=(len(p[0])-width)//2
+            for j in range(24):
+                row=p[(4*j+2)//3]
+                sheet[y+8+j][x:x+width]=[row[(4*k+2)//3] for k in range(width)]
+            return
         for j,row in enumerate(p):
             sheet[y+j][x:x+len(row)]=row
     def b(*args): rect(p,*args)

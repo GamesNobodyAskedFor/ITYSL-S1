@@ -8,9 +8,10 @@ def chase():
             add(row,0,'bass',root+delta,41)
         for row,delta in ((0,12),(3,15),(5,17),(6,19),(10,22),(12,19),(14,15)):
             add(row,1,'brass',root+delta+(5 if bar%2 else 0),38)
-        for row in (2,6,10,14):
-            add(row,2,'keys',root+15,24)
-            add(row,3,'keys',root+22,22)
+        # Leave a rest between answers so repeated chords don't drone.
+        for row,low,high in ((2,15,22),(6,19,24),(12,17,22)):
+            add(row,2,'keys',root+low,21)
+            add(row,3,'keys',root+high,19)
         for row,name in enumerate(('kick','hat','snare','hat','kick','kick','snare','hat')):
             add(row*2,4,name,60,20 if name=='hat' else 39)
     return 'Random Getaway',151,8,sorted(notes)

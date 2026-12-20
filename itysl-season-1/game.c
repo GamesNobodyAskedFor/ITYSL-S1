@@ -4800,6 +4800,16 @@ static u8 dogTrail[16],dogCopY,dogPursuit,dogBoost;
 static const char *const dogNames[]={"1/3  SUIT ROW","2/3  THE OUTLETS","3/3  LAST CHANCE"};
 static const char *const dogLoot[]={"WHO DID THIS?!","THAT COULD BE ANYBODY.","WHAT ABOUT DONALD?","JUST A RANDOM CAR.","WE ARE ALL LOOKING FOR HIM!"};
 
+// Leave the streamed effect voice time to drain across loss and quick retry.
+// The longest chase cue is the 240 ms siren (15 NTSC frames).
+static u8 dogCueWait;
+static void dogCue(u8 effect)
+{
+    if (dogCueWait) return;
+    spcPlaySound(effect);
+    dogCueWait=18;
+}
+
 static void dogHud(void)
 {
     char row[]="SUITS 0/4   COP GAP [........]";
@@ -4833,7 +4843,7 @@ static void dogStart(void)
         dmaCopyCGram(&dog_paint,176,96);
         bgSetGfxPtr(1,DOOR_TILES);
         bgSetMapPtr(1,ROOM_MAP,SC_64x32);
-        dogDistrict=dogBank=dogPan=0;
+        dogDistrict=dogBank=dogPan=dogCueWait=0;
     }
     dmaCopyCGram(&dog_colors+((u16)dogDistrict<<5),64,32);
     dmaCopyCGram(&dog_colors+((u16)dogDistrict<<5),224,32);
@@ -4854,7 +4864,7 @@ static void dogStart(void)
 static void dogLose(void)
 {
     phase=DOG_LOSS;
-    spcPlaySound(SFX_SIREN);
+    dogCue(SFX_SIREN);
     gpLine(22,dogLead ? "NOT ENOUGH SUITS!" : "THEY FOUND THE GUY.");
     gpLine(24,"START TO RETRY THIS DISTRICT");
 }
@@ -4866,7 +4876,7 @@ static void dogBump(u8 bit)
     dogBoost=0;
     dogPursuit=36;
     dogSmoke=22;
-    spcPlaySound(SFX_HIT);
+    dogCue(SFX_HIT);
     gpLine(22,"CRASH! COPS CLOSING IN!");
     dogHud();
 }
@@ -4910,6 +4920,7 @@ static void updateDog(u16 held,u16 pressed)
 {
     const struct Shop *s=&shops[dogDistrict][dogShop];
     u8 speed;
+    if (dogCueWait) --dogCueWait;
     if (phase==DOG_LOSS)
     {
         if (pressed&KEY_START) dogStart();
@@ -4925,7 +4936,7 @@ static void updateDog(u16 held,u16 pressed)
     {
         if (!(held&KEY_B)) return;
         dogStarted=1;
-        spcPlaySound(SFX_SIREN);
+        dogCue(SFX_SIREN);
         gpLine(24,"B GAS  UP/DOWN LANES  A SMASH");
     }
     ++dogTick;
@@ -4945,11 +4956,11 @@ static void updateDog(u16 held,u16 pressed)
         {
             if (!dogArmed) gpLine(22,"A NOW! BREAK THE WINDOW!");
             if (pressed&KEY_A) dogArmed=1;
-            if (dogArmed && dogRoad>=DOG_STORE-59)
+            if (dogArmed && dogRoad>=DOG_STORE-51)
             {
                 dogGlass=1;
                 dogBits=19;
-                spcPlaySound(SFX_SHATTER);
+                dogCue(SFX_SHATTER);
                 gpLine(22,s->suit==1 ? "GET THE SUIT IN THE MIDDLE!" : "GET THE SUIT AT THE BOTTOM!");
             }
         }
@@ -4968,15 +4979,15 @@ static void updateDog(u16 held,u16 pressed)
         dogBoost=24;
         dogHud();
         gpLine(22,dogLoot[dogShop]);
-        spcPlaySound(SFX_LOOT);
+        dogCue(SFX_LOOT);
     }
-    if (distance(dogRoad,DOG_FENCE)<=33)
+    if (distance(dogRoad,DOG_FENCE)<=27)
     {
-        if (distance(dogY,109+s->fence*31)<=16) dogBump(2);
+        if (distance(dogY,109+s->fence*31)<=14) dogBump(2);
         // Final district roadblocks leave one open lane.
-        if (dogDistrict==2 && distance(dogY,s->fence==2 ? 140 : 171)<=16) dogBump(2);
+        if (dogDistrict==2 && distance(dogY,s->fence==2 ? 140 : 171)<=14) dogBump(2);
     }
-    if (s->car<3 && distance(dogRoad,DOG_CAR)<=33 && distance(dogY,109+s->car*31)<=16) dogBump(4);
+    if (s->car<3 && distance(dogRoad,DOG_CAR)<=25 && distance(dogY,109+s->car*31)<=14) dogBump(4);
     if (dogRoad<DOG_SPAN) return;
     if (dogShop<4) { ++dogShop; dogNextShop();return; }
     if (dogSuits<4) { dogLose();return; }
@@ -4991,7 +5002,7 @@ static void updateDog(u16 held,u16 pressed)
         return;
     }
     dogWait=80;
-    spcPlaySound(SFX_RIBBON);
+    dogCue(SFX_RIBBON);
     gpLine(22,"LOST THEM! KEEP THE SUITS!");
     gpLine(24,"NEXT DISTRICT AHEAD...");
 }
@@ -5015,15 +5026,15 @@ static void drawDog(void)
     u8 y=dogY-32;
     if (dogSmoke && (dogSmoke&4)) y-=2;
     dogWide(0,nose,y,(dogTick&8) ? 8 : 0,3);
-    if (dogSuits) dogPiece(8,nose+3,y-26,dogSuits>=4 ? 140 : 448+(dogSuits-1)*4,4);
+    if (dogSuits) dogPiece(8,nose+7,y-19,dogSuits>=4 ? 140 : 448+(dogSuits-1)*4,4);
     else oamSetVisible(8,OBJ_HIDE);
     if (phase==DOG_WIN || dogWait)
     {
         oamSetVisible(12,OBJ_HIDE);
         oamSetVisible(16,OBJ_HIDE);
     }
-    else dogWide(12,DOG_X-94-dogLead,dogCopY-32,(frame&16) ? 72 : 64,3);
-    if (dogSmoke) dogPiece(20,nose-15,y,204,5);
+    else dogWide(12,DOG_X-78-dogLead,dogCopY-32,(frame&16) ? 72 : 64,3);
+    if (dogSmoke) dogPiece(20,nose-8,y,204,5);
     else oamSetVisible(20,OBJ_HIDE);
     if (!dogGlass) dogWide(24,glass,77,192,5);
     else
