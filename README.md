@@ -1,6 +1,14 @@
 # I Think You Should Leave — Season 1
 
-An unofficial SNES homebrew game with 13 minigames, from the Turbo Team tryout to a police chase in a hot dog car. Written in C with PVSnesLib. Python generates the pixel art, music, and sound effects at build time.
+**What if *I Think You Should Leave* had gotten a Super Nintendo game in 1994?**
+
+Back then, it felt like every movie and TV show got a video game. Somebody would hand a development team the rights to a perfectly ordinary sitcom and leave them to figure out what the jump button was for.
+
+Take [*Home Improvement: Power Tool Pursuit!*](https://en.wikipedia.org/wiki/Home_Improvement%3A_Power_Tool_Pursuit%21). In 1994, you could actually buy an SNES cartridge, take it home, and spend Saturday afternoon as Tim Taylor fighting dinosaurs with a nail gun.
+
+That’s the idea behind **Games Nobody Asked For**. We imagined what that same development team might have done with the first season of *I Think You Should Leave*. The Turbo Team gets an obstacle race. A date over loaded nachos becomes a frantic scramble up and down ladders. And after you ace a job interview, you still have to beat the door.
+
+We built all 13 minigames into a single playable SNES ROM.
 
 ## Play
 
@@ -29,6 +37,8 @@ These screenshots come from the SNES game running in Mesen, in campaign order.
 | ![A hot dog car with suits strapped to its roof approaching a shop window](docs/screenshots/hot-dog-car.png) | **13 · Hot Dog Car**<br>Smash through storefronts and catch the flying suits while the cops give chase. Grab at least four suits in each of three shopping districts. Everyone’s still looking for the guy who did this. |
 
 ## Build on macOS
+
+The game is written in C with PVSnesLib. Python generates the pixel art, music, and sound effects at build time.
 
 Install Python 3, Make, GNU sed, and the macOS [PVSnesLib SDK](https://github.com/alekmaul/pvsneslib). The build script checks the Apple Silicon Homebrew path for GNU sed. On other setups put GNU sed first on your PATH.
 
