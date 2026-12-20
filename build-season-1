@@ -1,0 +1,24 @@
+#!/bin/sh
+set -eu
+
+workspace=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd -P)
+build_dir=$(mktemp -d /tmp/itysl-season-1.XXXXXX)
+trap 'rm -rf "$build_dir"' EXIT
+
+# The SDK Makefiles require space-free paths.
+ln -s "$workspace/.snes-tools/pvsneslib" "$build_dir/sdk"
+export PVSNESLIB_HOME="$build_dir/sdk"
+export PATH="/opt/homebrew/opt/gnu-sed/libexec/gnubin:$PATH"
+
+cp "$workspace"/itysl-season-1/Makefile "$workspace"/itysl-season-1/*.c "$workspace"/itysl-season-1/*.py "$build_dir/"
+cd "$build_dir"
+python3 art.py
+python3 soundtrack.py
+"$PVSNESLIB_HOME/devkitsnes/tools/smconv" -s -o music -b 15 turbo.it cafe.it mud.it baby.it gp.it nachos.it biker.it hog.it tug.it wilson.it pink.it carol.it hotdog.it
+# The SDK summary target masks linker failures. Propagate the real build status.
+make buildActual
+mkdir -p "$workspace/build"
+rom="$workspace/build/I Think You Should Leave - Season 1.sfc"
+cp itysl_season_1.sfc "$rom"
+if [ -n "${ITYSL_SYMBOLS:-}" ]; then cp itysl_season_1.symfull "$ITYSL_SYMBOLS"; fi
+printf 'Built %s\n' "$rom"

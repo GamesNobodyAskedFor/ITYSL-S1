@@ -1,0 +1,19 @@
+# Local tools, downloads and SDK examples
+/.snes-tools/
+/Mesen.app
+/examples/
+/build-snes-example
+
+# Cartridge builds and emulator data
+/build/
+*.sfc
+*.smc
+*.srm
+*.sav
+*.mss
+*.symfull
+
+# macOS and Python
+.DS_Store
+__pycache__/
+*.py[cod]
