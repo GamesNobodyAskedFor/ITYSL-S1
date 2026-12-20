@@ -8,6 +8,26 @@ Open the built cartridge in Mesen. Choose **Start New** to begin with Turbo Time
 
 The cartridge saves campaign progress, cleared levels, and personal bests in battery-backed SRAM. Start New keeps replay unlocks and scores.
 
+## The 13 levels
+
+These screenshots come from the SNES game running in Mesen, in campaign order.
+
+| Gameplay | Level |
+| --- | --- |
+| ![Two workers chasing the player past washing machines and a glove](docs/screenshots/turbo-time.png) | **01 · Turbo Time**<br>Vault the furniture and freeze when the workers raise their gloves. Get caught and it’s back to your room to read art books. Make the team and you’ll race both workers through six city blocks to the last available portable toilet. |
+| ![The applicant straining at the café door while the interviewer watches](docs/screenshots/both-ways.png) | **02 · Both Ways**<br>Buy a coffee, ace the interview, and memorize three increasingly complicated orders. You’ve got the job. Now prove the door opens both ways. |
+| ![Gift boxes, ladders, and rolling mudpies in the final bathroom](docs/screenshots/mudpies.png) | **03 · Mudpies**<br>Climb the ladders, jump the mudpies, and bring your wife 15 gift receipts to eat, one at a time. In the last room, every bite reverses the pies. |
+| ![Jarvis facing a photographer as the crowd follows him up the aisles](docs/screenshots/baby-of-the-year.png) | **04 · Baby of the Year**<br>Get Bart Harley Jarvis out of the theater. Grab three crowns in each room and dash past the photographers before the audience catches up. |
+| ![Night race with traffic and a spare steering wheel on the road](docs/screenshots/focus-group.png) | **05 · Focus Group Grand Prix**<br>Draft through traffic, collect replacement steering wheels, and unleash the stink when Paul rolls down his windows. His mother-in-law needs a ride, which gives you a chance to pass. |
+| ![The diner racing down the platforms toward a plate of nachos](docs/screenshots/loaded-nachos.png) | **06 · Loaded Nachos**<br>Run across the toppings to drop them onto the chips below. Dodge the waiter and beat your date to the fully loaded nachos before time runs out. |
+| ![Biker Guy launching off a ramp toward a bus marked with a gold arrow](docs/screenshots/biker-guy.png) | **07 · Biker Guy**<br>Switch lanes, hit ramps, and jump barricades to spot nine “motorcycles” in seven blocks. A bus counts. So does a stroller. One crash sends you back to the start. |
+| ![Three contestants at the Best Hog table above the gold timing meter](docs/screenshots/best-hog.png) | **08 · Instagram / Best Hog**<br>Outeat Belle and Dolly in four heats at the county fair. Time each bite as the star crosses the gold band, then swallow all three before taking another mouthful. |
+| ![Three dancers demonstrating the shirt tug above a rhythm track](docs/screenshots/tc-tuggers.png) | **09 · River Mountain High / TC Tuggers**<br>Watch the dancers for four beats, then copy their steps and shirt tugs on the next four. Hit 54 of 68 moves to get through the encore. |
+| ![A gorilla lifting a toupee off a party guest in a ballroom](docs/screenshots/wilsons-toupees.png) | **10 · Wilson’s Toupees**<br>You’re the gorilla. Spot the tiny tilt that gives away a wig, track its owner through the party, and snatch it before the clock runs out. |
+| ![A runner approaching a giant meatball outside the office](docs/screenshots/pink-bag.png) | **11 · Pink Bag**<br>Get home in time for the family photo. Jump giant meatballs, slide under batter, and survive four districts of increasingly elaborate pranks you imagine Jane might pull. |
+| ![Scrooge facing Skeletrex beneath a giant skull in a burning city](docs/screenshots/christmas-carol.png) | **12 · A Christmas Carol**<br>Blast through waves of Bonies, collect spread shots and lasers, and save your Christmas cheer for a tight spot. Skeletrex awaits on the other side of the Bone Gates. |
+| ![A hot dog car with suits strapped to its roof approaching a shop window](docs/screenshots/hot-dog-car.png) | **13 · Hot Dog Car**<br>Smash through storefronts and catch the flying suits while the cops give chase. Grab at least four suits in each of three shopping districts. Everyone’s still looking for the guy who did this. |
+
 ## Build on macOS
 
 Install Python 3, Make, GNU sed, and the macOS [PVSnesLib SDK](https://github.com/alekmaul/pvsneslib). The build script checks the Apple Silicon Homebrew path for GNU sed. On other setups put GNU sed first on your PATH.
