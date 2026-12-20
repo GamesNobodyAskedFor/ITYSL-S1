@@ -8,7 +8,9 @@ Take [*Home Improvement: Power Tool Pursuit!*](https://en.wikipedia.org/wiki/Hom
 
 That’s the idea behind **Games Nobody Asked For**. We imagined what that same development team might have done with the first season of *I Think You Should Leave*. The Turbo Team gets an obstacle race. A date over loaded nachos becomes a frantic scramble up and down ladders. And after you ace a job interview, you still have to beat the door.
 
-All 13 minigames are playable in one SNES ROM, and the game is still a work in progress. If you’d like to help us take this dumb concept even further, pull requests are welcome.
+To keep things authentic, **the whole game has to fit on a single 4 MB (32-megabit) SNES cartridge.** That includes every minigame, every sprite, and every last burp in Best Hog.
+
+All 13 minigames are playable, and the game is still a work in progress. If you’d like to help us take this dumb concept even further, pull requests are welcome.
 
 ## Play
 
