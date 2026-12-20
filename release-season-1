@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""Build, playtest, publish and verify a versioned Season 1 cartridge."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+NAME = "ITYSL-Season-1.sfc"
+ROM = Path("build/I Think You Should Leave - Season 1.sfc")
+
+
+def output(*cmd):
+    return subprocess.check_output(cmd, text=True).strip()
+
+
+def revision():
+    if output("git", "status", "--porcelain"):
+        sys.exit("Commit pending changes before releasing.")
+    head = output("git", "rev-parse", "HEAD")
+    if head != output("gh", "api", "repos/{owner}/{repo}/commits/main", "--jq", ".sha"):
+        sys.exit("Release the commit currently on GitHub main.")
+    return head
+
+
+def publish(tag, head, rom):
+    if len(rom) != 4 * 1024 * 1024:
+        sys.exit("Expected a 4 MiB SNES cartridge.")
+    digest = hashlib.sha256(rom).hexdigest()
+    notes = (f"Download **{NAME}** below and open it in Mesen or another SNES emulator. "
+             f"No build required.\n\nSHA-256 `{digest}`")
+    with tempfile.TemporaryDirectory() as folder:
+        asset = Path(folder) / NAME
+        asset.write_bytes(rom)
+        subprocess.run(["gh", "release", "create", tag, str(asset), "--target", head,
+                        "--title", f"I Think You Should Leave — Season 1 {tag}",
+                        "--latest", "--notes", notes, "--generate-notes"], check=True)
+        fetched = subprocess.check_output(["gh", "release", "download",
+                                           "--pattern", NAME, "--output", "-"])
+        if fetched != rom:
+            sys.exit("Published, but the latest download differs from the tested ROM.")
+        print(f"Verified {NAME} ({digest})")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("tag", help="New version, for example v0.2.0")
+    args = parser.parse_args()
+    if not re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+", args.tag):
+        parser.error("Use a tag such as v0.2.0.")
+    os.chdir(Path(__file__).resolve().parent)
+    commit = revision()
+    subprocess.run([sys.executable, "playtests/run.py"], check=True)
+    if revision() != commit:
+        sys.exit("Source changed during playtests. Run again.")
+    publish(args.tag, commit, ROM.read_bytes())

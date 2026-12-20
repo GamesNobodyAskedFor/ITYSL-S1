@@ -1,5 +1,9 @@
 # I Think You Should Leave — Season 1
 
+**[Download the latest SNES ROM (.sfc, 4 MB)](https://github.com/GamesNobodyAskedFor/ITYSL-S1/releases/latest/download/ITYSL-Season-1.sfc)** · [All releases](https://github.com/GamesNobodyAskedFor/ITYSL-S1/releases)
+
+Open the downloaded `ITYSL-Season-1.sfc` in Mesen or another SNES emulator. No build required.
+
 **What if *I Think You Should Leave* had gotten a Super Nintendo game in 1994?**
 
 Back then, it felt like every movie and TV show got a video game. Somebody would hand a development team the rights to a perfectly ordinary sitcom and leave them to figure out what the jump button was for.
@@ -23,7 +27,7 @@ All 13 minigames are playable, and the game is still a work in progress. If you�
 
 ## Play
 
-Open the built cartridge in Mesen. Choose **Start New** to begin with Turbo Time, **Continue** to resume a campaign, or **Level Select** to replay an unlocked game. Use L and R to change pages. Each game shows its controls before play. Select leaves the current game.
+Choose **Start New** to begin with Turbo Time, **Continue** to resume a campaign, or **Level Select** to replay an unlocked game. Use L and R to change pages. Each game shows its controls before play. Select leaves the current game.
 
 The cartridge saves campaign progress, cleared levels, and personal bests in battery-backed SRAM. Start New keeps replay unlocks and scores.
 
