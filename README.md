@@ -10,6 +10,9 @@ And Tim had company.
 
 - [*ALF*](https://www.digitpress.com/reviews/alf.htm) (Sega Master System) — There’s a cave under the Tanners’ house. To fight the bats down there, you’ll want to grab the salami out of the fridge.
 - [*Wayne’s World*](https://www.world-of-nintendo.com/manuals/super_nes/waynes_world.shtml) (SNES) — A gelatinous cube named Zantar inhales Garth. Wayne’s guitar is your weapon. The instruction manual suggests making guitar noises with your mouth.
+- [*Toys*](https://www.mobygames.com/game/32582/toys/) (SNES, Genesis) — As Robin Williams’ character, you go to war in a toy factory armed with a peanut gun. Your other weapons include bowling balls and custard pies.
+- [*Home Alone 2: Lost in New York*](https://videogamecritic.com/mobile/snesgh.htm?e=61408) (SNES) — Remember the part where Kevin had to dodge hopping suitcases and runaway vacuum cleaners at the Plaza Hotel? Neither do we.
+- [*Beethoven’s 2nd*](https://www.mobygames.com/game/32371/beethoven/) (SNES) — You’re a St. Bernard on a mission to rescue your four puppies. Get soaked with a garden hose and you can take out every enemy around you by shaking yourself dry.
 - [*The Three Stooges*](https://www.nesfiles.com/NES/The_Three_Stooges/The_Three_Stooges.pdf#page=7) (NES) — You have 30 days to raise $5,000 to save an orphanage. If Moe’s hand moves too fast on the job selection screen, you can slow it down by playing the slapping minigame.
 
 That’s the idea behind **Games Nobody Asked For**. We imagined what the people who gave Tim Taylor a nail gun and a dinosaur might have done with the first season of *I Think You Should Leave*. The Turbo Team gets an obstacle race. A date over loaded nachos becomes a frantic scramble up and down ladders. And after you ace a job interview, you still have to beat the door.
